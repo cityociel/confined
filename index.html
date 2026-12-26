@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>밀폐공간 작업관리</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#eaeef1;color:#14222b;font:17px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+header{background:#14222b;color:#fff;border-bottom:3px solid #c98a1b}
+header>div{max-width:760px;margin:auto;padding:15px 18px;display:flex;align-items:center;gap:14px}
+header img{display:block;border-right:1px solid #48565f;padding-right:14px;box-sizing:content-box}
+h1{font-size:19px;line-height:1.25;margin:0}
+main{max-width:420px;margin:auto;padding:28px 16px}
+form{background:#fff;border:1px solid #d5dce1;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(20,34,43,.09)}
+label{display:block;font-size:15px;font-weight:500;margin:0 0 14px}
+input{display:block;width:100%;height:52px;margin-top:5px;font:inherit;padding:0 14px;border:1px solid #cfd7dc;border-radius:11px;background:#f3f5f7;color:inherit}
+button{font:inherit;cursor:pointer}
+#go{width:100%;height:54px;border:0;border-radius:11px;background:#245a7a;color:#fff;font-weight:600;margin-top:4px}
+#go:disabled{background:#8fa3b0;cursor:default}
+#sw{border:0;background:none;color:#5b6a74;font-size:15px;text-decoration:underline;padding:10px 0 0}
+#m{margin:0 0 14px;padding:12px 14px;border-radius:11px;background:#fbe3df;color:#8c1d13;font-weight:500}
+#w{display:flex;align-items:center;justify-content:center;gap:10px;padding:60px 0;color:#5b6a74}
+#w i{width:22px;height:22px;border:3px solid #cfdbe2;border-top-color:#245a7a;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+:focus-visible{outline:3px solid #c98a1b;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div><img src="data:image/png;base64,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" alt="시티오씨엘 7단지" width="134" height="20"><h1>밀폐공간 작업관리</h1></div></header>
+<main>
+  <div id="w"><i></i><span>불러오는 중</span></div>
+  <form id="f" hidden>
+    <p id="m" role="alert" hidden></p>
+    <label>이름<input id="n" autocomplete="name" maxlength="20" required></label>
+    <label id="lc" hidden>확인 코드<input id="c" autocomplete="off" maxlength="20"></label>
+    <label id="lp"><span id="tp">비밀번호</span><input id="p" type="password" autocomplete="current-password" required></label>
+    <label id="l2" hidden><span id="t2">새 비밀번호 (8자 이상)</span><input id="p2" type="password" autocomplete="new-password" minlength="8"></label>
+    <label id="l3" hidden>새 비밀번호 한 번 더<input id="p3" type="password" autocomplete="new-password"></label>
+    <button id="go">로그인</button>
+    <button type="button" id="sw">비밀번호 바꾸기</button>
+  </form>
+</main>
+<script>
+var API = "https://script.google.com/macros/s/AKfycbxm0vC-nbG7UNR7YEyfjyAB5RQ5J17ppeELzCOCjP1ZiJ8fpGAFm4RbqUuaeZCyijT8/exec";
+var $ = function (i) { return document.getElementById(i); }, mode = 'login';
+function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function call(fn, args, left) {
+  return fetch(API, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', body: JSON.stringify({ admin: 1, t: get('cm-t'), fn: fn, args: args }) })
+    .then(function (r) { return r.json(); }, function () {
+      if (left > 0) return new Promise(function (f) { setTimeout(f, 1500); }).then(function () { return call(fn, args, left - 1).then(function (r) { return { ok: true, r: r }; }); });
+      throw new Error('인터넷 연결을 확인하세요'); })
+    .then(function (r) { if (r.ok) return r.r; var e = new Error(r.error); e.code = r.code; throw e; });
+}
+function view(m, err) {
+  mode = m; $('w').hidden = true; $('f').hidden = false; $('m').hidden = !err; $('m').textContent = err || '';
+  $('lc').hidden = m !== 'setup'; $('lp').hidden = m === 'setup'; $('p').required = m !== 'setup';
+  $('l2').hidden = $('l3').hidden = m === 'login'; $('sw').hidden = m === 'setup';
+  $('tp').textContent = m === 'change' ? '지금 비밀번호' : '비밀번호';
+  $('go').textContent = m === 'login' ? '로그인' : m === 'setup' ? '비밀번호 정하기' : '비밀번호 바꾸기';
+  $('sw').textContent = m === 'login' ? '비밀번호 바꾸기' : '로그인으로 돌아가기';
+  $('go').disabled = false;
+}
+$('sw').onclick = function () { view(mode === 'login' ? 'change' : 'login'); };
+$('f').onsubmit = function (ev) {
+  ev.preventDefault(); $('m').hidden = true;
+  if (mode !== 'login' && $('p2').value.length < 8) return view(mode, '새 비밀번호는 8자 이상으로 정하세요');
+  if (mode !== 'login' && $('p2').value !== $('p3').value) return view(mode, '새 비밀번호 두 칸이 서로 다릅니다');
+  $('go').disabled = true; $('go').textContent = '확인 중';
+  var n = $('n').value, a = mode === 'setup' ? call('setup', [n, $('c').value, $('p2').value], 0) : mode === 'change' ? call('changePw', [n, $('p').value, $('p2').value], 0) : call('login', [n, $('p').value], 1);
+  a.then(function (r) { if (r.setup) return view('setup'); put('cm-t', r.t); put('cm-n', r.name); $('p').value = $('p2').value = $('p3').value = ''; open_(); })
+    .catch(function (e) { view(mode, e.message); });
+};
+function open_() {
+  $('f').hidden = true; $('w').hidden = false;
+  call('app', [get('cm-v')], 2).then(function (r) {
+    if (r.gz) { put('cm-z', r.gz); put('cm-v', get('cm-z') ? r.ver : ''); }
+    var b = Uint8Array.from(atob(r.gz || get('cm-z')), function (c) { return c.charCodeAt(0); });
+    return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }).then(function (h) { window.CM_LOGO = document.querySelector('header img').src; document.open(); document.write(h); document.close(); })
+    .catch(function (e) { if (e.code === 'login') { put('cm-t', ''); return view('login'); } put('cm-v', ''); view('login', e.message); });
+}
+$('n').value = get('cm-n');
+if (get('cm-t')) open_(); else call('state', [], 2).then(function (r) { view(r.setup ? 'setup' : 'login'); }, function (e) { view('login', e.message); });
+</script>
+</body>
+</html>
