@@ -37,7 +37,7 @@ button{font:inherit;cursor:pointer}
     <label>이름<input id="n" autocomplete="name" maxlength="20" required></label>
     <label id="lc" hidden>확인 코드<input id="c" autocomplete="off" maxlength="20"></label>
     <label id="lp"><span id="tp">비밀번호</span><input id="p" type="password" autocomplete="current-password" required></label>
-    <label id="l2" hidden><span id="t2">새 비밀번호 (8자 이상)</span><input id="p2" type="password" autocomplete="new-password" minlength="8"></label>
+    <label id="l2" hidden><span id="t2">새 비밀번호 (7자 이상)</span><input id="p2" type="password" autocomplete="new-password" minlength="7"></label>
     <label id="l3" hidden>새 비밀번호 한 번 더<input id="p3" type="password" autocomplete="new-password"></label>
     <button id="go">로그인</button>
     <button type="button" id="sw">비밀번호 바꾸기</button>
@@ -67,7 +67,7 @@ function view(m, err) {
 $('sw').onclick = function () { view(mode === 'login' ? 'change' : 'login'); };
 $('f').onsubmit = function (ev) {
   ev.preventDefault(); $('m').hidden = true;
-  if (mode !== 'login' && $('p2').value.length < 8) return view(mode, '새 비밀번호는 8자 이상으로 정하세요');
+  if (mode !== 'login' && $('p2').value.length < 7) return view(mode, '새 비밀번호는 7자 이상으로 정하세요');
   if (mode !== 'login' && $('p2').value !== $('p3').value) return view(mode, '새 비밀번호 두 칸이 서로 다릅니다');
   $('go').disabled = true; $('go').textContent = '확인 중';
   var n = $('n').value, a = mode === 'setup' ? call('setup', [n, $('c').value, $('p2').value], 0) : mode === 'change' ? call('changePw', [n, $('p').value, $('p2').value], 0) : call('login', [n, $('p').value], 1);
