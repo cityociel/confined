@@ -71,18 +71,21 @@ $('f').onsubmit = function (ev) {
   if (mode !== 'login' && $('p2').value !== $('p3').value) return view(mode, '새 비밀번호 두 칸이 서로 다릅니다');
   $('go').disabled = true; $('go').textContent = '확인 중';
   var n = $('n').value, a = mode === 'setup' ? call('setup', [n, $('c').value, $('p2').value], 0) : mode === 'change' ? call('changePw', [n, $('p').value, $('p2').value], 0) : call('login', [n, $('p').value], 1);
-  a.then(function (r) { if (r.setup) return view('setup'); put('cm-t', r.t); put('cm-n', r.name); $('p').value = $('p2').value = $('p3').value = ''; open_(); })
+  a.then(function (r) { if (r.setup) return view('setup'); if (r.first) return view('change', '처음 로그인했습니다. 앞으로 쓸 비밀번호를 정하세요'); put('cm-t', r.t); put('cm-n', r.name); put('cm-r', r.role || ''); $('p').value = $('p2').value = $('p3').value = ''; open_(); })
     .catch(function (e) { view(mode, e.message); });
 };
 function open_() {
   $('f').hidden = true; $('w').hidden = false;
-  call('app', [get('cm-v')], 2).then(function (r) {
-    if (r.gz) { put('cm-z', r.gz); put('cm-v', get('cm-z') ? r.ver : ''); }
+  // 저장해 둔 화면이 있으면 서버 답을 기다리지 않고 바로 띄우고, 새 화면은 받아 두었다가 다음에 씁니다.
+  var ask = call('app', [get('cm-v')], 2).then(function (r) { if (r.gz) { put('cm-z', r.gz); put('cm-v', get('cm-z') === r.gz ? r.ver : ''); } return r; });
+  ask.catch(function () {});
+  (get('cm-v') && get('cm-z') ? Promise.resolve({}) : ask).then(function (r) {
     var b = Uint8Array.from(atob(r.gz || get('cm-z')), function (c) { return c.charCodeAt(0); });
     return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }).then(function (h) { window.CM_LOGO = document.querySelector('header img').src; document.open(); document.write(h); document.close(); })
     .catch(function (e) { if (e.code === 'login') { put('cm-t', ''); return view('login'); } put('cm-v', ''); view('login', e.message); });
 }
+if (window.frameElement) document.querySelector('header').hidden = true;   // 통합 화면 안에서는 머리글이 겹치지 않게
 $('n').value = get('cm-n');
 if (get('cm-t')) open_(); else call('state', [], 2).then(function (r) { view(r.setup ? 'setup' : 'login'); }, function (e) { view('login', e.message); });
 </script>
